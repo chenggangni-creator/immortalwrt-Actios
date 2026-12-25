@@ -27,6 +27,14 @@ sed -i 's/luci-theme-bootstrap/luci-theme-argon/g' feeds/luci/collections/luci/M
 # git clone https://github.com/gSpotx2f/luci-app-cpu-status-mini package/luci-app-cpu-status-mini
 # git clone https://github.com/lkiuyu/luci-app-temp-status package/luci-app-temp-status
 # git clone https://github.com/lkiuyu/DbusSmsForwardCPlus package/DbusSmsForwardCPlus
-sed -i 's/+libffi//g' feeds/packages/libs/glib2/Makefile
-sed -i '/^define Package\/glib2-gobject$/a \  MISSING_DEPENDS:=libffi.so.8' feeds/packages/libs/glib2/Makefile
+# 直接下载并补全缺失的 libffi 包
+git clone --depth=1 --filter=blob:none --sparse https://github.com /tmp/openwrt-packages
+cd /tmp/openwrt-packages && git sparse-checkout set libs/libffi && cd -
+cp -r /tmp/openwrt-packages/libs/libffi package/
+rm -rf /tmp/openwrt-packages
+
+# 强制开启 libffi 并刷新依赖配置
+echo "CONFIG_PACKAGE_libffi=y" >> .config
+make defconfig
+
 
